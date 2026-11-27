@@ -1,0 +1,23 @@
+# Environnement virtuel
+.venv/
+
+# Fichiers Python temporaires
+__pycache__/
+*.pyc
+
+# Données
+data/
+*.csv
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Tests
+.pytest_cache/
+
+# Configuration locale
+.vscode/
+
+# Informations confidentielles
+.env
+.streamlit/secrets.toml
