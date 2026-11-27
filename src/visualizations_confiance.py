@@ -9,11 +9,11 @@ COULEURS_ZONES = {
     "Monde": "#2DD4BF"
 }
 
-
-def graphique_repartition_confiance(table, titre):
+def graphique_repartition_confiance(table, titre, trier=True):
     """Affiche la répartition des réponses valides d'une question."""
 
-    table = table.sort_values("Part")
+    if trier:
+        table = table.sort_values("Part")
 
     fig = px.bar(
         table,
@@ -31,6 +31,20 @@ def graphique_repartition_confiance(table, titre):
         texttemplate="%{x:.1f} %",
         textposition="outside"
     )
+
+    fig.update_layout(
+        xaxis_title="Part des répondants (%)",
+        yaxis_title="",
+        xaxis_range=[0, max(table["Part"].max() * 1.25, 10)]
+    )
+
+    if not trier:
+        fig.update_yaxes(
+            categoryorder="array",
+            categoryarray=list(table["Modalite"])[::-1]
+        )
+
+    return fig
 
     fig.update_layout(
         xaxis_title="Part des répondants (%)",
