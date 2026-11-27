@@ -153,3 +153,63 @@ def graphique_perspectives(perspectives):
     )
 
     return fig
+def graphique_experience(resultats):
+    """Visualise l'adoption selon l'expérience."""
+
+    fig = px.bar(
+        resultats,
+        x="Experience",
+        y="Taux_adoption",
+        text_auto=".2f",
+        hover_data=[
+            "Population",
+            "Reponses_valides"
+        ],
+        title="Adoption de l'IA selon l'expérience professionnelle",
+        template="plotly_dark",
+        color_discrete_sequence=["#38BDF8"]
+    )
+
+    fig.update_traces(
+        texttemplate="%{y:.2f} %",
+        textposition="outside"
+    )
+
+    fig.update_layout(
+        xaxis_title="Expérience professionnelle",
+        yaxis_title="Taux d'adoption (%)",
+        yaxis_range=[0, 110]
+    )
+
+    return fig
+
+
+def graphique_temps_ia(resultats):
+    """Visualise le temps consacré à l'IA."""
+
+    fig = px.bar(
+        resultats.sort_values("Pourcentage"),
+        x="Pourcentage",
+        y="Temps",
+        orientation="h",
+        text_auto=".1f",
+        hover_data=["Nombre"],
+        title="Temps consacré à l'IA au travail",
+        template="plotly_dark",
+        color_discrete_sequence=["#38BDF8"]
+    )
+
+    fig.update_traces(
+        texttemplate="%{x:.1f} %",
+        textposition="outside"
+    )
+
+    fig.update_layout(
+        xaxis_title="Pourcentage de répondants",
+        yaxis_title="Temps déclaré",
+        xaxis_range=[0, 110],
+        height=450,
+        showlegend=False
+    )
+
+    return fig

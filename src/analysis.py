@@ -170,3 +170,51 @@ def analyser_perspectives(df):
         .rename_axis("Tache")
         .reset_index(name="Nombre")
     )
+def analyser_experience(df):
+    """Compare l'adoption selon l'expérience."""
+
+    resultats = []
+
+    for tranche, groupe in df.groupby(
+        "Tranche_experience",
+        observed=True
+    ):
+
+        kpi = calculer_kpi(groupe)
+
+        resultats.append({
+            "Experience": str(tranche),
+            "Population": kpi["population"],
+            "Reponses_valides": kpi["reponses_valides"],
+            "Taux_adoption": kpi["taux_adoption"],
+            "Taux_quotidien": kpi["taux_quotidien"],
+            "Frequences_valides": kpi["frequences_valides"]
+        })
+
+    return pd.DataFrame(
+        resultats,
+        columns=[
+            "Experience",
+            "Population",
+            "Reponses_valides",
+            "Taux_adoption",
+            "Taux_quotidien",
+            "Frequences_valides"
+        ]
+    )
+def analyser_temps_ia(df):
+    """Analyse le temps consacré à l'IA au travail."""
+
+    reponses = df["AIDaily"].dropna()
+
+    resultats = (
+        reponses.value_counts()
+        .rename_axis("Temps")
+        .reset_index(name="Nombre")
+    )
+
+    resultats["Pourcentage"] = (
+        resultats["Nombre"] / len(reponses) * 100
+    ).round(2)
+
+    return resultats
