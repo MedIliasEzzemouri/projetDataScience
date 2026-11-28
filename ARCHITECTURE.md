@@ -23,6 +23,8 @@ Le projet repose sur une architecture modulaire séparant le chargement des donn
 | tests/test_analysis.py | Tests automatisés |
 | .streamlit/config.toml | Configuration graphique |
 | requirements.txt | Dépendances Python |
+| .gitignore | Exclusion des CSV, de l’environnement virtuel et des fichiers temporaires |
+| README.md | Installation, utilisation et lancement des tests |
 
 ## 3. Circulation des données
 
@@ -34,6 +36,20 @@ Le projet repose sur une architecture modulaire séparant le chargement des donn
 6. Calcul des indicateurs statistiques.
 7. Création des graphiques avec Plotly.
 8. Affichage interactif dans Streamlit.
+
+```mermaid
+flowchart TD
+    A[Source CSV Stack Overflow 2026] --> B[data_loader.py]
+    B --> C[preprocessing.py]
+    C --> D[Cache Streamlit]
+    D --> E[filters.py]
+    E --> F[analysis.py]
+    F --> G[visualizations.py]
+    F --> H[Interface Streamlit]
+    G --> H
+```
+
+Le téléchargement est réalisé à la demande lorsque le fichier requis est absent. Les CSV restent dans `data/` ; une connexion Internet est nécessaire au premier téléchargement. Les calculs sont séparés de l’interface afin de permettre les tests sur des données fictives.
 
 ## 4. Population étudiée
 
@@ -47,22 +63,42 @@ L'Europe est définie selon une liste de pays élargie, comprenant notamment la 
 
 ## 5. Méthodologie de l'axe 1
 
-La variable AISelect est utilisée pour distinguer quatre catégories :
+### 5.1. Classification et indicateurs
 
-- Utilisateurs de l'IA.
-- Non-utilisateurs.
-- Réponses manquantes.
-- Réponses contradictoires.
+`AISelect` est une question à réponses multiples. Les modalités sont séparées par des points-virgules. Une réponse « I don't use AI tools » seule désigne un non-utilisateur ; associée à une autre modalité, elle est considérée comme contradictoire. Une réponse manquante est classée séparément.
 
-Le taux d'adoption correspond au nombre d'utilisateurs divisé par le nombre de réponses valides, multiplié par 100.
+| Indicateur | Calcul ou dénominateur |
+|---|---|
+| Population | Nombre de professionnels dans la sélection |
+| Utilisateurs | Nombre de réponses classées « Utilisateur » |
+| Taux d’adoption | Utilisateurs / (utilisateurs + non-utilisateurs) × 100 |
+| Taux quotidien observé | Utilisateurs déclarant `Daily` pour au moins une des quatre catégories / utilisateurs ayant renseigné au moins une fréquence × 100 |
 
-Les réponses manquantes et contradictoires sont exclues du dénominateur.
+Les réponses manquantes et contradictoires sont exclues du taux d’adoption. Un taux sans dénominateur valide est indisponible (`NaN`, affiché N/D).
 
-Le taux d'utilisation quotidienne est calculé parmi les utilisateurs ayant renseigné au moins une fréquence d'utilisation.
+### 5.2. Analyses complémentaires et graphiques
+
+| Analyse | Variable / base de calcul |
+|---|---|
+| Comparaison géographique de l’adoption | `AISelect`, réponses valides par zone |
+| Répartition des statuts | `AISelect`, ensemble des professionnels sélectionnés, y compris réponses manquantes et contradictoires |
+| Comparaison de l’usage quotidien | `AIFreq_1` à `AIFreq_4`, utilisateurs avec au moins une fréquence renseignée |
+| Fréquence par outil | `AIFreq_1` à `AIFreq_4`, effectifs non manquants propres à chaque catégorie ; les volumes ne sont pas des taux comparables |
+| Perspectives d’évolution | `AIWorkExpectMore`, dix tâches les plus citées ; séparation des modalités et déduplication par couple `ResponseId`/tâche ; N = répondants distincts ayant cité au moins une tâche non vide |
+| Adoption par expérience | `WorkExp`, tranches 0–2, 3–5, 6–10, 11–20 et plus de 20 ans ; réponses valides par tranche |
+| Temps consacré à l’IA | `AIDaily`, répartition des modalités parmi les réponses non manquantes |
+
+Les perspectives sont déclaratives et à réponses multiples ; la somme des citations peut dépasser le nombre de répondants. Le temps consacré à l’IA ne mesure pas un gain de productivité. Les modalités connues sont traduites au niveau de la présentation sans modifier les données sources.
+
+### 5.3. Filtres et interprétations
+
+Le filtre d’expérience est appliqué avant la comparaison géographique. Les graphiques comparatifs conservent les trois zones ; les KPI et les autres graphiques utilisent la zone sélectionnée. Les expériences inconnues peuvent être incluses dans la population générale, mais sont exclues du graphique par tranche.
+
+Les interprétations sont calculées à partir des résultats filtrés. Une population vide entraîne un message explicite et l’arrêt de l’affichage de la page. Un seuil descriptif de 30 réponses est utilisé pour signaler les faibles effectifs ; il ne garantit ni représentativité ni significativité statistique.
 
 ## 6. Gestion du cache
 
-Le décorateur @st.cache_data permet de conserver les données préparées en cache afin d'éviter leur rechargement à chaque interaction avec l'application.
+Le tableau de bord et la page Adoption utilisent chacun une fonction `obtenir_donnees()` décorée avec `@st.cache_data`. Le chargement et la préparation initiale sont mis en cache pour éviter leur répétition à chaque interaction. Les filtres et les indicateurs sont recalculés après une modification des widgets. Le cache peut être vidé si les données sources changent ; le fichier CSV local doit également être renouvelé si nécessaire.
 
 Les fichiers CSV sont également conservés localement après leur téléchargement.
 
@@ -70,7 +106,7 @@ Les fichiers CSV sont également conservés localement après leur téléchargem
 
 Le tableau de bord principal utilise st.session_state pour gérer la sélection géographique.
 
-La page Adoption utilise ses propres widgets Streamlit pour gérer la zone géographique et les catégories d'expérience professionnelle.
+La page Adoption possède une sélection géographique distincte (`zone_adoption`), un multiselect pour les tranches d’expérience et une case pour les expériences non renseignées. Streamlit conserve les valeurs des widgets lors des réexécutions de la page, selon son cycle de vie. La zone de l’accueil et celle de l’axe 1 ne sont pas synchronisées explicitement.
 
 ## 8. Tests automatisés
 
@@ -83,6 +119,8 @@ Les tests unitaires réalisés avec Pytest vérifient notamment :
 - Le calcul du taux d'utilisation quotidienne.
 - Les filtres géographiques.
 - La gestion des populations vides.
+
+La suite initiale comporte 11 tests. Pour les exécuter depuis la racine du projet : `python -m pytest tests/ -v` (dans l’environnement virtuel). Les tests ne nécessitent pas le CSV. Compléter la validation par des essais Streamlit : changement de zone et d’expérience, faibles effectifs, sélection vide et affichage des sept graphiques.
 
 ## 9. Organisation GitHub
 
@@ -102,7 +140,7 @@ Les populations française, européenne et mondiale se recouvrent.
 
 Les valeurs manquantes peuvent limiter la portée des comparaisons.
 
-Les perspectives d'utilisation future ne constituent pas des prévisions certaines.
+Les perspectives d'utilisation future ne constituent pas des prévisions certaines. Les résultats sont descriptifs, non pondérés et ne permettent pas d’établir de causalité. Les effectifs et les bases de réponse varient selon les questions. L’analyse porte uniquement sur 2026 ; aucune comparaison temporelle n’est réalisée.
 
 ## 11. Périmètre actuel
 

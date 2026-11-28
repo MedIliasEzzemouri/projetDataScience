@@ -140,7 +140,7 @@ def analyser_frequences(df):
     )
 
 
-def analyser_perspectives(df):
+def _reponses_perspectives(df):
     """Identifie les tâches dont l'usage IA devrait augmenter."""
 
     perspectives = (
@@ -161,15 +161,23 @@ def analyser_perspectives(df):
         perspectives["Tache"].ne("")
     ]
 
+    return perspectives.drop_duplicates(["ResponseId", "Tache"])
+
+
+def compter_repondants_perspectives(df):
+    return _reponses_perspectives(df)["ResponseId"].nunique()
+
+
+def analyser_perspectives(df):
+    """Identifie les dix tâches les plus citées."""
     return (
-        perspectives
-        .drop_duplicates(["ResponseId", "Tache"])
-        ["Tache"]
+        _reponses_perspectives(df)["Tache"]
         .value_counts()
         .head(10)
         .rename_axis("Tache")
         .reset_index(name="Nombre")
     )
+
 def analyser_experience(df):
     """Compare l'adoption selon l'expérience."""
 
@@ -202,6 +210,7 @@ def analyser_experience(df):
             "Frequences_valides"
         ]
     )
+
 def analyser_temps_ia(df):
     """Analyse le temps consacré à l'IA au travail."""
 
