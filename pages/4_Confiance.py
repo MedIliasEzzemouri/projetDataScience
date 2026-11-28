@@ -292,7 +292,8 @@ with col2:
             width="stretch"
         )
         st.caption(
-            f"Parmi les répondants qui évitent l'IA : N = {n_motifs}. "
+            f"Parmi les répondants qui citent un motif d'évitement : "
+            f"N = {n_motifs}. "
             + legende_population(
                 n_motifs, zone, QUESTIONS["AIAvoid"]
             )
@@ -343,9 +344,9 @@ decisions = part_modalite(
 
 texte = (
     f"Zone {zone} : {verif:.1f} % des répondants à la question sur la "
-    f"confiance (n = {n_confiance}) ne font confiance à l'IA que s'ils "
-    f"peuvent vérifier la sortie, et seulement {decisions:.1f} % l'étendent "
-    f"aux décisions importantes."
+    f"confiance (n = {n_confiance}) disent faire confiance à l'IA quand "
+    f"ils peuvent vérifier facilement la sortie, et seulement "
+    f"{decisions:.1f} % l'étendent aux décisions importantes."
 )
 
 if not table_motifs.empty:
