@@ -21,3 +21,6 @@ data/
 # Informations confidentielles
 .env
 .streamlit/secrets.toml
+# Fichiers locaux inutiles au projet
+.claude/
+.DS_Store
