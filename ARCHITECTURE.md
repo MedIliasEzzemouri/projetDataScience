@@ -182,3 +182,36 @@ charger_donnees (CSV) puis preparer_donnees (population des professionnels, vari
 - Segments de moins de 30 répondants masqués ; avertissement sous 100 répondants.
 - L'Europe inclut la France ; les trois zones se recouvrent.
 - Répondants volontaires : les résultats ne sont pas représentatifs de l'ensemble des développeurs.
+
+---
+
+## Axe 3 — Productivité et bénéfices
+
+### Fonctionnalités
+- Utilité perçue de l'IA sur 7 tâches du développement (`AIImpact_1` à `AIImpact_7`), avec comparaison France, Europe et Monde et intervalles de confiance à 95 % (Wilson).
+- Impact sur la satisfaction au travail sur ces 7 mêmes tâches (`AISat_1` à `AISat_7`) et croisement Utilité × Satisfaction (identification des gains consensuels vs zones de friction).
+- Exploration par profils et intensité d'usage (fréquence d'usage quotidien vs non quotidien, tranche d'expérience, taille d'entreprise, profil de poste) avec filtres multi-critères.
+- Facteurs ayant le plus facilité le travail sur les 6 derniers mois (`JobEase`) et part attribuée à l'IA (`JobEaseAI_1` à `JobEaseAI_8`).
+
+### Fichiers et fonctions
+- `notebooks/03_exploration_productivite.ipynb` : exploration initiale des variables de productivité, satisfaction et facilitation.
+- `pages/3_Productivite.py` : interface Streamlit interactive (filtres exploratoires, 4 KPI, 4 onglets, légendes de population, enseignements pour l'ESN et limites méthodologiques).
+- `src/analysis_productivite.py` : `ajouter_dimensions_productivite`, `filtrer_population_productivite`, `analyser_utilite_taches`, `comparer_utilite_zones`, `analyser_satisfaction_taches`, `croiser_utilite_satisfaction`, `analyser_utilite_par_segment`, `analyser_jobease`, `analyser_contribution_ia_jobease`, `calculer_kpi_productivite`, `intervalle_wilson`, `legende_population`. Aucun import de Streamlit.
+- `src/visualizations_productivite.py` : graphiques Plotly (`graphique_utilite_taches`, `graphique_utilite_zones`, `graphique_satisfaction_taches`, `graphique_matrice_utilite_sat`, `graphique_segments_heatmap`, `graphique_jobease`, `graphique_jobease_ai`).
+- `tests/test_analysis_productivite.py` : tests unitaires des calculs d'utilité, satisfaction, masquage et KPI.
+
+### Colonnes utilisées
+`AIImpact_1` à `AIImpact_7`, `AISat_1` à `AISat_7`, `JobEase`, `JobEaseAI_1` à `JobEaseAI_8`. Segments et filtres : `Country` (via `filtrer_zone`), `WorkExp` (tranches `0-2`, `3-5`, `6-10`, `11-20`, `20+` ans, valeurs `> 60` exclues), `OrgSize` (regroupée par taille), `ICorPM`, `Usage_quotidien_IA` / `Frequence_renseignee`.
+
+### Circulation des données
+`charger_donnees` (CSV) → `preparer_donnees` (développeurs professionnels, adoption et fréquence IA) → `ajouter_dimensions_productivite` → `filtrer_population_productivite` et `filtrer_zone` → fonctions de `src/analysis_productivite.py` → graphiques de `src/visualizations_productivite.py` → `pages/3_Productivite.py`.
+
+### Cache et session
+- Cache : `obtenir_donnees` (`@st.cache_data`).
+- `st.session_state` : `zone_productivite` (initialisée depuis `st.session_state["zone"]`), filtres exploratoires (`axe3_usage`, `axe3_exp`, `axe3_taille`, `axe3_profil`) et `axe3_segment`.
+
+### Choix méthodologiques
+- Chaque figure affiche la zone, l'année (2026) et son effectif exact `N`.
+- Pour `AIImpact_1..7`, les non-réponses et les réponses « Not applicable » sont exclues du dénominateur pour mesurer l'utilité auprès des développeurs concernés par chaque tâche.
+- Les segments de moins de 30 répondants sont masqués (`SEUIL_EFFECTIF_MIN = 30`), avec avertissement sous 100 répondants.
+- Répondants volontaires : les résultats décrivent les répondants et non l'ensemble des développeurs.
