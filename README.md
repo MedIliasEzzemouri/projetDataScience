@@ -1,5 +1,12 @@
 # AI Developer Insights 2026
 
+## L'équipe du projet
+
+- Elise Bonnuit — elise.bonnuit@edu.ece.fr
+- Ilias Ezzemouri- mohamedilias.ezzemouri@edu.ece.fr
+- Pierre Saguin- pierre.saguin@edu.ece.fr
+-Adrien Delavaut- adrien.delavaut@edu.ece.fr
+
 ## Présentation du projet
 
 Application interactive d'analyse des données de l'enquête Stack Overflow Developer Survey 2026, développée avec Python et Streamlit.
